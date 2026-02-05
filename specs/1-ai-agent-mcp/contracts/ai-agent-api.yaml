@@ -1,0 +1,106 @@
+# AI Agent API Contract
+
+## POST /api/ai/chat
+
+### Description
+Process a natural language message from a user and return an AI-generated response with optional tool call metadata.
+
+### Authentication
+JWT Bearer token required (Better Auth)
+
+### Request
+
+#### Headers
+```
+Authorization: Bearer {jwt_token}
+Content-Type: application/json
+```
+
+#### Body
+```json
+{
+  "message": "add buy groceries",
+  "conversation_history": [
+    {
+      "role": "user",
+      "content": "add buy groceries"
+    },
+    {
+      "role": "assistant",
+      "content": "I've added 'buy groceries' to your task list."
+    }
+  ]
+}
+```
+
+### Response
+
+#### Success (200 OK)
+```json
+{
+  "response": "I've added 'buy groceries' to your task list.",
+  "tool_calls": [
+    {
+      "name": "add_task",
+      "parameters": {
+        "title": "buy groceries",
+        "user_id": "uuid-string"
+      },
+      "result": {
+        "success": true,
+        "task_id": "uuid-string"
+      }
+    }
+  ],
+  "metadata": {
+    "processing_time_ms": 1250,
+    "model_used": "gpt-4-turbo-preview"
+  }
+}
+```
+
+#### Error (401 Unauthorized)
+```json
+{
+  "error": "Unauthorized",
+  "message": "Invalid or missing JWT token"
+}
+```
+
+#### Error (422 Validation Error)
+```json
+{
+  "error": "Validation Error",
+  "message": "Message field is required"
+}
+```
+
+#### Error (500 Internal Server Error)
+```json
+{
+  "error": "Internal Server Error",
+  "message": "Failed to process AI request"
+}
+```
+
+## Tool Contracts (MCP)
+
+### add_task
+- **Input**: `{title: string, description?: string, user_id: uuid}`
+- **Output**: `{success: boolean, task_id: uuid, error?: string}`
+
+### list_tasks
+- **Input**: `{status_filter?: "all"|"pending"|"completed", user_id: uuid}`
+- **Output**: `{success: boolean, tasks: [{id: uuid, title: string, status: string}], error?: string}`
+
+### complete_task
+- **Input**: `{task_id: uuid, user_id: uuid}`
+- **Output**: `{success: boolean, message: string, error?: string}`
+
+### delete_task
+- **Input**: `{task_id: uuid, user_id: uuid}`
+- **Output**: `{success: boolean, message: string, error?: string}`
+
+### update_task
+- **Input**: `{task_id: uuid, title?: string, description?: string, status?: string, user_id: uuid}`
+- **Output**: `{success: boolean, message: string, error?: string}`

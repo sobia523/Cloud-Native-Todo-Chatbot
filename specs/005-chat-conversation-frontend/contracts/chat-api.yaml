@@ -1,0 +1,217 @@
+# Chat API Contract
+
+## POST /api/{user_id}/chat
+
+### Description
+Process a natural language message from a user and return an AI-generated response with optional tool call metadata.
+
+### Authentication
+JWT Bearer token required (Better Auth)
+
+### Request
+
+#### Path Parameters
+```
+user_id: string (UUID format)
+```
+
+#### Headers
+```
+Authorization: Bearer {jwt_token}
+Content-Type: application/json
+```
+
+#### Body
+```json
+{
+  "message": "add buy groceries",
+  "conversation_id": 123
+}
+```
+
+### Response
+
+#### Success (200 OK)
+```json
+{
+  "response": "I've added 'buy groceries' to your task list.",
+  "conversation_id": 123,
+  "tool_calls": [
+    {
+      "name": "add_task",
+      "parameters": {
+        "title": "buy groceries",
+        "user_id": "uuid-string"
+      },
+      "result": {
+        "success": true,
+        "task_id": "uuid-string"
+      }
+    }
+  ],
+  "metadata": {
+    "processing_time_ms": 1250,
+    "model_used": "gpt-4-turbo-preview"
+  }
+}
+```
+
+#### Success (200 OK) - New Conversation
+```json
+{
+  "response": "I've added 'buy groceries' to your task list.",
+  "conversation_id": 124,
+  "tool_calls": [
+    {
+      "name": "add_task",
+      "parameters": {
+        "title": "buy groceries",
+        "user_id": "uuid-string"
+      },
+      "result": {
+        "success": true,
+        "task_id": "uuid-string"
+      }
+    }
+  ],
+  "metadata": {
+    "processing_time_ms": 1250,
+    "model_used": "gpt-4-turbo-preview"
+  }
+}
+```
+
+#### Error (401 Unauthorized)
+```json
+{
+  "error": "Unauthorized",
+  "message": "Invalid or missing JWT token"
+}
+```
+
+#### Error (403 Forbidden)
+```json
+{
+  "error": "Forbidden",
+  "message": "User does not have access to this conversation"
+}
+```
+
+#### Error (422 Validation Error)
+```json
+{
+  "error": "Validation Error",
+  "message": "Message field is required"
+}
+```
+
+#### Error (500 Internal Server Error)
+```json
+{
+  "error": "Internal Server Error",
+  "message": "Failed to process chat request"
+}
+```
+
+## GET /api/users/{user_id}/conversations
+
+### Description
+List all conversations for a specific user.
+
+### Authentication
+JWT Bearer token required (Better Auth)
+
+### Request
+
+#### Path Parameters
+```
+user_id: string (UUID format)
+```
+
+#### Headers
+```
+Authorization: Bearer {jwt_token}
+```
+
+### Response
+
+#### Success (200 OK)
+```json
+{
+  "conversations": [
+    {
+      "id": 123,
+      "user_id": "uuid-string",
+      "created_at": "2026-02-04T10:00:00Z",
+      "updated_at": "2026-02-04T10:15:00Z"
+    }
+  ]
+}
+```
+
+## GET /api/conversations/{conversation_id}/messages
+
+### Description
+Get all messages in a specific conversation.
+
+### Authentication
+JWT Bearer token required (Better Auth)
+
+### Request
+
+#### Path Parameters
+```
+conversation_id: integer
+```
+
+#### Headers
+```
+Authorization: Bearer {jwt_token}
+```
+
+### Response
+
+#### Success (200 OK)
+```json
+{
+  "messages": [
+    {
+      "id": 456,
+      "user_id": "uuid-string",
+      "conversation_id": 123,
+      "role": "user",
+      "content": "add buy groceries",
+      "created_at": "2026-02-04T10:00:00Z"
+    },
+    {
+      "id": 457,
+      "user_id": "uuid-string",
+      "conversation_id": 123,
+      "role": "assistant",
+      "content": "I've added 'buy groceries' to your task list.",
+      "tool_calls": [
+        {
+          "name": "add_task",
+          "parameters": {
+            "title": "buy groceries",
+            "user_id": "uuid-string"
+          },
+          "result": {
+            "success": true,
+            "task_id": "uuid-string"
+          }
+        }
+      ],
+      "created_at": "2026-02-04T10:00:05Z"
+    }
+  ]
+}
+```
+
+#### Error (403 Forbidden)
+```json
+{
+  "error": "Forbidden",
+  "message": "User does not have access to this conversation"
+}
+```
