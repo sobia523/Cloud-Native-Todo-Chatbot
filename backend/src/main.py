@@ -34,12 +34,12 @@ frontend_url = os.getenv("FRONTEND_URL")
 if frontend_url:
     origins.append(frontend_url)
 
-# Filter out empty strings and duplicates
-origins = list(set([origin for origin in origins if origin]))
+# Allow all origins for local development to avoid issues with Minikube dynamic ports
+# origins = ["*"] 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"], # Forcing all origins for local debugging
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

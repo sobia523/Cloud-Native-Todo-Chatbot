@@ -1,0 +1,13 @@
+Todo Application Deployed!
+
+To access the application locally:
+
+1. Port forward the frontend service:
+   kubectl port-forward svc/{{ include "todo-chatbot.fullname" . }}-frontend 3000:3000
+
+2. Port forward the backend service:
+   kubectl port-forward svc/{{ include "todo-chatbot.fullname" . }}-backend 8000:8000
+
+3. Access the application at:
+   Frontend: http://localhost:3000
+   Backend: http://localhost:8000

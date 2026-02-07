@@ -14,10 +14,19 @@ __pycache__/
 *$py.class
 venv/
 .env
+.env.local
 .venv
 env/
 instance/
 .pytest_cache/
+*.db
+*.sqlite
+backend/todo_app.db
+backend/agent_error.log
+backend/models_list.txt
+backend/logs/
+frontend/.next/
+frontend/node_modules/
 
 # OS
 .DS_Store

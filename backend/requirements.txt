@@ -11,5 +11,7 @@ passlib>=1.7.4
 argon2-cffi>=23.1.0
 psycopg2-binary>=2.9.9
 asyncpg>=0.29.0
-openai>=1.12.0
-mcp>=1.0.0
+openai
+google-generativeai
+mcp
+aiosqlite>=0.20.0
